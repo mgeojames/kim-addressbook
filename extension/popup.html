@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <h1>KIM-Adresse</h1>
+
+  <p id="status" class="status">Lese den Brief …</p>
+
+  <section id="recipient" hidden>
+    <h2>Empfänger im Brief</h2>
+    <p id="recipient-name" class="strong"></p>
+    <p id="recipient-street"></p>
+    <p id="recipient-town"></p>
+  </section>
+
+  <section id="matches" hidden>
+    <h2 id="matches-title">Im Adressbuch gefunden</h2>
+    <ul id="match-list"></ul>
+  </section>
+
+  <!-- Nothing found: staff search the KIM module as before and tell the
+       admin, who adds the entry on the admin page in the ATS portal. -->
+  <section id="report" hidden>
+    <h2>Noch nicht im Adressbuch</h2>
+    <p class="hint">Bitte suchen Sie die KIM-Adresse für diesen Brief wie bisher im KIM-Modul.</p>
+    <p class="hint">Damit sie beim nächsten Brief hier erscheint, melden Sie den Empfänger bitte an
+      <span id="report-email" class="strong"></span>.</p>
+    <label for="kim-input">KIM-Adresse, falls gefunden (freiwillig)</label>
+    <input id="kim-input" type="text" placeholder="name@anbieter.kim.telematik" autocomplete="off" spellcheck="false">
+    <div class="row">
+      <a id="mail-button" class="button" href="#">Per E-Mail melden</a>
+      <button id="copy-details" type="button" class="secondary">Angaben kopieren</button>
+    </div>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

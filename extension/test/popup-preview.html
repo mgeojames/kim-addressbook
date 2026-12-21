@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Popup preview (demo data)</title>
+  <link rel="stylesheet" href="../popup.css">
+  <style>
+    /* Only for the preview: grey page, popup as a card like Firefox shows it. */
+    html { background: #e9ebf0; }
+    body { margin: 24px auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+  </style>
+</head>
+<body>
+<!--
+  Shows the real popup.html / popup.js with a fake Firefox and a fake address
+  book, so the popup can be looked at without Firefox, ATS or a database.
+  Serve the extension folder and open:
+    python -m http.server 8899 --bind 127.0.0.1 --directory extension
+    http://127.0.0.1:8899/test/popup-preview.html?state=found
+    states: found, several, new (not in the address book)
+-->
+<script>
+  const STATE = new URLSearchParams(location.search).get("state") || "found";
+
+  // Same layout as reader.js returned on the ifa|NX test letter (21 Dec 2026); made-up recipient.
+  const READ_FROM_LETTER = {
+    status: "ok", salutation: "Frau", name: "Erika Mustermann",
+    street: "Lindenstr. 12", postcode: "48488", town: "Emsbüren",
+  };
+
+  // Demo address book answers (made-up KIM addresses).
+  const DEMO = {
+    found: [{ display_name: "Dr. med. Erika Mustermann", street: "Lindenstraße 12", postcode: "48488",
+              town: "Emsbüren", kim_address: "praxis-mustermann@demo-anbieter.kim.telematik", score: 1 }],
+    several: [
+      { display_name: "Dr. med. Erika Mustermann", street: "Lindenstraße 12", postcode: "48488",
+        town: "Emsbüren", kim_address: "e.mustermann@demo-anbieter.kim.telematik", score: 0.85 },
+      { display_name: "Gemeinschaftspraxis Mustermann & Kollegen", street: "Lindenstraße 12", postcode: "48488",
+        town: "Emsbüren", kim_address: "gp-mustermann@demo-anbieter.kim.telematik", score: 0.65 },
+    ],
+    new: [],
+  };
+
+  // Fake Firefox extension APIs.
+  window.browser = {
+    tabs: {
+      query: async () => [{ id: 1, url: KIM_CONFIG.ifaOrigin + "/verlaufsblatt/lst_ServiceHistory.jsp" }],
+      executeScript: async () => [null, READ_FROM_LETTER],  // main page: no letter; inner frame: the letter
+    },
+  };
+
+  // Fake address book service.
+  const realFetch = window.fetch.bind(window);
+  window.fetch = async (url, options = {}) => {
+    if (String(url).endsWith("/api/lookup")) {
+      const body = { matches: DEMO[STATE] || [], confident: STATE === "found", report_email: "admin@ats.de" };
+      return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
+    }
+    return realFetch(url, options);
+  };
+
+  // Load the real popup: its markup, then config.js and popup.js.
+  (async () => {
+    const html = await (await realFetch("../popup.html", { cache: "no-store" })).text();
+    const popup = new DOMParser().parseFromString(html, "text/html");
+    popup.body.querySelectorAll("script").forEach((s) => s.remove());
+    document.body.insertAdjacentHTML("beforeend", popup.body.innerHTML);
+    for (const src of ["../config.js", "../popup.js"]) {
+      await new Promise((done) => {
+        const script = document.createElement("script");
+        script.src = `${src}?v=${Date.now()}`;  // always the newest file, never a cached one
+        script.onload = done;
+        document.body.append(script);
+      });
+    }
+  })();
+</script>
+</body>
+</html>

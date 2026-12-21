@@ -1,0 +1,27 @@
+{
+  "manifest_version": 2,
+  "name": "KIM-Adresse finden",
+  "version": "0.1.0",
+  "description": "Liest den Empfänger aus einem ifa|NX-Brief und zeigt die passende KIM-Adresse aus dem Praxis-Adressbuch zum Kopieren.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "kim-addressbook@augenzentrum.local",
+      "strict_min_version": "115.0"
+    }
+  },
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "https://ats.example.invalid/*",
+    "http://localhost:8890/*"
+  ],
+  "browser_action": {
+    "default_title": "KIM-Adresse finden",
+    "default_popup": "popup.html",
+    "default_icon": "icon.svg"
+  },
+  "icons": {
+    "48": "icon.svg",
+    "96": "icon.svg"
+  }
+}

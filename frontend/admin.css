@@ -1,0 +1,54 @@
+:root {
+  --text: #1d2330;
+  --muted: #667085;
+  --line: #e3e6ec;
+  --accent: #2f6fd6;
+  --error: #b42318;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+}
+
+body { margin: 0 auto; max-width: 1100px; padding: 24px; }
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 17px; margin: 0 0 12px; }
+.muted { color: var(--muted); }
+
+.message { padding: 12px 14px; border-radius: 6px; background: #fff4e5; color: #7a4b00; }
+
+.toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.toolbar input[type="search"] { flex: 1; }
+
+input:not([type="checkbox"]) {
+  width: 100%; box-sizing: border-box; padding: 7px 9px; font: inherit;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+button {
+  font: inherit; padding: 7px 14px; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff; white-space: nowrap;
+}
+button.secondary, button.small { background: #fff; color: var(--accent); }
+button.small { padding: 3px 9px; font-size: 12px; }
+
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.kim { font-family: Consolas, monospace; font-size: 12.5px; word-break: break-all; }
+td.actions { white-space: nowrap; text-align: right; }
+td.actions button + button { margin-left: 6px; }
+tr.inactive td { color: var(--muted); text-decoration: line-through; }
+tr.inactive td.actions { text-decoration: none; }
+.small-text { font-size: 12px; color: var(--muted); }
+
+.check { display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+dialog { border: none; border-radius: 10px; width: 440px; padding: 22px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+dialog label { display: block; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+dialog label.check { display: flex; color: var(--text); font-size: 13px; }
+dialog input { margin-top: 3px; color: var(--text); }
+.pair { display: grid; grid-template-columns: 90px 1fr; gap: 10px; }
+.buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.error { color: var(--error); margin: 6px 0 0; }

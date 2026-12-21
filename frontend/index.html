@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KIM-Adressbuch</title>
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <!-- Admin page of the KIM address book. Admins open https://<ATS>/kim/
+       directly (no portal tile); admin.js signs in through the portal. -->
+  <header>
+    <h1>KIM-Adressbuch</h1>
+    <span id="user-name" class="muted"></span>
+  </header>
+
+  <p id="message" class="message" hidden></p>
+
+  <main id="app" hidden>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Suchen: Name, Straße, PLZ, Ort oder KIM-Adresse" autocomplete="off">
+      <label class="check"><input id="show-inactive" type="checkbox"> Abgeschaltete zeigen</label>
+      <button id="new-button" type="button">Neuer Eintrag</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Adresse</th><th>KIM-Adresse</th><th>Geändert</th><th></th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty" class="muted" hidden>Keine Einträge gefunden.</p>
+  </main>
+
+  <dialog id="editor">
+    <form id="editor-form" method="dialog">
+      <h2 id="editor-title">Neuer Eintrag</h2>
+      <label>Name (wie im Brief, mit Titel)<input name="name" required maxlength="200"></label>
+      <label>Straße und Hausnummer<input name="street" maxlength="200"></label>
+      <div class="pair">
+        <label>PLZ<input name="postcode" required pattern="\d{5}" maxlength="5" inputmode="numeric"></label>
+        <label>Ort<input name="town" maxlength="100"></label>
+      </div>
+      <label>KIM-Adresse<input name="kim_address" required maxlength="200" placeholder="name@anbieter.kim.telematik" spellcheck="false"></label>
+      <label>Notiz (nur intern)<input name="note" maxlength="500"></label>
+      <label class="check"><input name="is_active" type="checkbox" checked> Aktiv (wird in der Erweiterung angezeigt)</label>
+      <p id="editor-error" class="error" hidden></p>
+      <div class="buttons">
+        <button type="button" id="cancel-button" class="secondary">Abbrechen</button>
+        <button type="submit" id="save-button">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="admin.js"></script>
+</body>
+</html>
