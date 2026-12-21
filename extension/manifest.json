@@ -12,7 +12,7 @@
   "permissions": [
     "activeTab",
     "clipboardWrite",
-    "https://ats.example.invalid/*",
+    "https://ats.augen-franziskus.de/kim/*",
     "http://localhost:8890/*"
   ],
   "browser_action": {

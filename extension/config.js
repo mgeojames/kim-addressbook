@@ -7,7 +7,7 @@ const KIM_CONFIG = {
 
   // The KIM address book app on the ATS server.
   // For local tests: "http://localhost:8890".
-  apiUrl: "https://ats.example.invalid/kim",
+  apiUrl: "https://ats.augen-franziskus.de/kim",
 
   // Where staff report a missing recipient. The service sends its own value
   // (REPORT_EMAIL) with each answer; this is only used if it does not.

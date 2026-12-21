@@ -38,7 +38,14 @@ opens `https://<ATS>/kim/` (also `/kim`) in the same browser. There is no
 portal tile. The page asks the portal for a 5-minute hand-off token itself,
 using the portal sign-in, as every ATS app gets one. Only ATS admins
 (`ADMIN_ROLES`, `ADMIN_GROUPS`) are let in; others see a message. Not signed
-in to the portal: the page says so and links to the portal. A wrong entry is switched off, not deleted, and can be switched
+in to the portal: the page says so and links to the portal.
+The page keeps its access token only in memory, so every page load asks the
+portal who is signed in now. While it is open, it locks itself when the
+portal's sign-out cookie `ats_sso_logged_in` disappears, and asks the portal
+again before every change, when the tab or window comes back into view, and
+once a minute. Anyone other than the admin who opened it (a test user who
+signed in meanwhile, say) sees only the message.
+A wrong entry is switched off, not deleted, and can be switched
 on again. Each entry records which admin last changed it and when.
 
 **Why lookups need no sign-in:** the extension can only read, and the
@@ -100,14 +107,13 @@ portal), `APP_SECRET_KEY` and optionally `REPORT_EMAIL`, then run
 
 ## Not done yet
 
-- **Own git repository.** `deploy.sh` deploys every app from a git checkout
-  in `apps/kim-addressbook` on the server (branches `production` and
-  `testsrv`). This folder is not a git repository yet.
-- **First deploy.** Existing servers need `KIM_SESSION_SECRET` (64 random hex
-  characters: `openssl rand -hex 32`) added to their `.env`; `deploy.sh check`
-  reports it until then. The database `kim_addressbook` is created by the deploy.
-- **ATS address.** `https://ats.example.invalid` in `extension/config.js` and
-  `extension/manifest.json` is a placeholder for the real ATS host name.
+- **Production server.** Deployed on the test server (2026-12-21). A new
+  server needs `KIM_SESSION_SECRET` (64 random hex characters:
+  `openssl rand -hex 32`) in its `.env`; `deploy.sh check` reports it until
+  then. The database `kim_addressbook` is created by the deploy.
+- **ATS address.** The extension points at `https://ats.augen-franziskus.de/kim`
+  (`extension/config.js` and the matching permission in
+  `extension/manifest.json`). Change both if the production host differs.
 - **Certificate.** Firefox must trust the ATS certificate, otherwise the
   extension reports "nicht erreichbar" (self-signed today). Best: a
   certificate from the practice's own certificate authority or a public one.
