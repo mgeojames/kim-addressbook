@@ -66,7 +66,8 @@ def test_lookup_finds_admin_entry(client):
     assert found["confident"] is True
     assert found["matches"][0]["kim_address"] == "praxis-mustermann@test.kim.telematik"
     # The extension gets only what staff need: no notes, no admin names.
-    assert set(found["matches"][0]) == {"display_name", "street", "postcode", "town", "kim_address", "score"}
+    assert set(found["matches"][0]) == {"display_name", "street", "postcode", "town", "kim_address", "score", "differs"}
+    assert found["matches"][0]["differs"] == []
 
 
 def test_lookup_rejects_bad_postcode(client):

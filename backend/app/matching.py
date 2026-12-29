@@ -148,6 +148,21 @@ def score(recipient: Recipient, entry: Entry) -> float:
     return round(total, 3)
 
 
+def differences(recipient: Recipient, entry: Entry) -> list[str]:
+    """What staff should check before copying: "name", "street", both or nothing.
+
+    Stricter than the score. A letter to "Müller" fits the entry "Anna Müller"
+    with a full score, but the first name is still unconfirmed, so the name
+    counts as different here. Titles and spelling ("Str.", "ue") do not.
+    """
+    found = []
+    if name_tokens(recipient.name) != name_tokens(entry.display_name):
+        found.append("name")
+    if street_score(recipient.street, entry.street) < 1.0:
+        found.append("street")
+    return found
+
+
 def find_matches(recipient: Recipient, candidates: list[Entry]) -> list[Match]:
     """Score every candidate, keep those at or above MIN_SCORE, best first."""
     matches = [Match(entry, score(recipient, entry)) for entry in candidates]

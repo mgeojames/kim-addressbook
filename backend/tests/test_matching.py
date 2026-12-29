@@ -1,8 +1,11 @@
 """Tests for the matching rules. Run from the project folder: python -m pytest"""
 
+import pytest
+
 from backend.app.matching import (
     Entry,
     Recipient,
+    differences,
     find_matches,
     is_confident,
     is_kim_address,
@@ -73,3 +76,17 @@ def test_kim_address_format():
     assert is_kim_address("praxis-mueller@anbieter.kim.telematik")
     assert not is_kim_address("praxis-mueller@gmail.com")
     assert not is_kim_address("no at sign.kim.telematik")
+
+
+@pytest.mark.parametrize("name, street, expected", [
+    ("Dr. med. Anna Müller", "Hauptstr. 1", []),            # title and spelling do not count
+    ("Anna Mueller", "Haupt-Straße 1", []),
+    ("Müller", "Hauptstraße 1", ["name"]),                  # first name unconfirmed
+    ("Gemeinschaftspraxis Dr. Anna Müller", "Hauptstraße 1", ["name"]),
+    ("Anna Müller", "Hauptstraße 2", ["street"]),           # other house number
+    ("Peter Müller", "Bergweg 9", ["name", "street"]),
+])
+def test_differences_to_check(name, street, expected):
+    entry = Entry(id=1, display_name="Dr. Anna Müller", street="Hauptstraße 1", postcode="48488",
+                  town="Emsbüren", kim_address="a@test.kim.telematik")
+    assert differences(Recipient(name=name, street=street, postcode="48488"), entry) == expected

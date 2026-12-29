@@ -7,7 +7,7 @@
   <style>
     /* Only for the preview: grey page, popup as a card like Firefox shows it. */
     html { background: #e9ebf0; }
-    body { margin: 24px auto; background: #fff; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+    body { margin: 24px auto; background: #fff; border: 1px solid #cfcfd8; }
   </style>
 </head>
 <body>
@@ -17,7 +17,9 @@
   Serve the extension folder and open:
     python -m http.server 8899 --bind 127.0.0.1 --directory extension
     http://127.0.0.1:8899/test/popup-preview.html?state=found
-    states: found, several, new (not in the address book)
+    states: found, several, practice (one entry, name differs), new (not in the
+    address book), down (server does not answer until "Erneut versuchen").
+    Add &copy=fail to see what happens when copying does not work.
 -->
 <script>
   const STATE = new URLSearchParams(location.search).get("state") || "found";
@@ -31,18 +33,29 @@
   // Demo address book answers (made-up KIM addresses).
   const DEMO = {
     found: [{ display_name: "Dr. med. Erika Mustermann", street: "Lindenstraße 12", postcode: "48488",
-              town: "Emsbüren", kim_address: "praxis-mustermann@demo-anbieter.kim.telematik", score: 1 }],
+              town: "Emsbüren", kim_address: "praxis-mustermann@demo-anbieter.kim.telematik", score: 1, differs: [] }],
     several: [
       { display_name: "Dr. med. Erika Mustermann", street: "Lindenstraße 12", postcode: "48488",
-        town: "Emsbüren", kim_address: "e.mustermann@demo-anbieter.kim.telematik", score: 0.85 },
+        town: "Emsbüren", kim_address: "e.mustermann@demo-anbieter.kim.telematik", score: 1, differs: [] },
       { display_name: "Gemeinschaftspraxis Mustermann & Kollegen", street: "Lindenstraße 12", postcode: "48488",
-        town: "Emsbüren", kim_address: "gp-mustermann@demo-anbieter.kim.telematik", score: 0.65 },
+        town: "Emsbüren", kim_address: "gp-mustermann@demo-anbieter.kim.telematik", score: 0.65, differs: ["name"] },
     ],
+    practice: [{ display_name: "Gemeinschaftspraxis Mustermann & Kollegen", street: "Lindenstraße 14", postcode: "48488",
+                 town: "Emsbüren", kim_address: "gp-mustermann@demo-anbieter.kim.telematik", score: 0.56,
+                 differs: ["name", "street"] }],
     new: [],
+    down: [],
   };
+
+  const stored = {};
+  let lookups = 0;
+  if (new URLSearchParams(location.search).get("copy") === "fail") {
+    navigator.clipboard.writeText = async () => { throw new Error("no clipboard (preview)"); };
+  }
 
   // Fake Firefox extension APIs.
   window.browser = {
+    storage: { session: { get: async () => stored, set: async (values) => { Object.assign(stored, values); } } },
     tabs: {
       query: async () => [{ id: 1, url: KIM_CONFIG.ifaOrigin + "/verlaufsblatt/lst_ServiceHistory.jsp" }],
       executeScript: async () => [null, READ_FROM_LETTER],  // main page: no letter; inner frame: the letter
@@ -53,7 +66,8 @@
   const realFetch = window.fetch.bind(window);
   window.fetch = async (url, options = {}) => {
     if (String(url).endsWith("/api/lookup")) {
-      const body = { matches: DEMO[STATE] || [], confident: STATE === "found", report_email: "admin@ats.de" };
+      if (STATE === "down" && ++lookups === 1) throw new TypeError("no answer (preview)");
+      const body = { matches: DEMO[STATE] || [], confident: STATE === "found" || STATE === "several", report_email: "admin@ats.de" };
       return new Response(JSON.stringify(body), { headers: { "Content-Type": "application/json" } });
     }
     return realFetch(url, options);

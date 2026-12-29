@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from .auth import CurrentUser, current_user, exchange_handoff, require_admin
 from .config import settings
-from .matching import Entry, Recipient, find_matches, is_confident, is_kim_address
+from .matching import Entry, Recipient, differences, find_matches, is_confident, is_kim_address
 from .store import AddressBook, DuplicateEntry, EntryNotFound, get_address_book
 
 app = FastAPI(title="KIM address book", docs_url=None, redoc_url=None, openapi_url=None)
@@ -79,6 +79,7 @@ class MatchOut(BaseModel):
     town: str
     kim_address: str
     score: float
+    differs: list[str]  # "name" and/or "street": not the same as in the letter
 
 
 class EntryOut(BaseModel):
@@ -117,8 +118,12 @@ def lookup(body: RecipientIn, book: AddressBook = Depends(get_address_book)) -> 
     recipient = Recipient(name=body.name, street=body.street, postcode=body.postcode, town=body.town)
     matches = find_matches(recipient, book.candidates(body.postcode))
     return {
-        "matches": [MatchOut(**{k: getattr(m.entry, k) for k in MatchOut.model_fields if k != "score"},
-                             score=m.score) for m in matches[:10]],
+        "matches": [
+            MatchOut(display_name=m.entry.display_name, street=m.entry.street, postcode=m.entry.postcode,
+                     town=m.entry.town, kim_address=m.entry.kim_address, score=m.score,
+                     differs=differences(recipient, m.entry))
+            for m in matches[:10]
+        ],
         "confident": is_confident(matches),
         # Shown when nothing matches: where staff report the missing recipient.
         "report_email": settings.report_email,

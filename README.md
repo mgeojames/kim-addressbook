@@ -23,14 +23,19 @@ extension for IFA" (Claude doc).
 3. `POST /api/lookup` compares the recipient with every active entry in the
    same postcode (`backend/app/matching.py`: titles removed, umlauts spelled
    out, street spellings joined; name 70 %, street 30 %).
-4. The popup shows the matches. One clear match is marked "Passt zum Brief".
+4. The popup shows the matches and says for each whether name and street are
+   as in the letter (`differences` in `matching.py`; stricter than the score:
+   a missing first name counts as different). Only when both are the same is
+   the copy button blue and ready for Enter. Nothing is ever copied by itself.
 
 **Recipient not found:** the popup asks staff to look the address up in the
 KIM module as before, and to report the recipient to the admin
 (`REPORT_EMAIL`, default `admin@ats.de`):
 - "Per E-Mail melden" opens the PC's mail program with a ready email: name,
   street, postcode and town from the letter, plus the KIM address if staff
-  pasted one in the optional field.
+  pasted one in the optional field. Firefox closes the popup when staff click
+  into the KIM module, so the field is kept in memory until Firefox closes
+  (permission `storage`).
 - "Angaben kopieren" copies the same text, e.g. for Teams.
 
 **Adding and changing (admin):** the admin signs in to the ATS portal and

@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "KIM-Adresse finden",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Liest den Empfänger aus einem ifa|NX-Brief und zeigt die passende KIM-Adresse aus dem Praxis-Adressbuch zum Kopieren.",
   "browser_specific_settings": {
     "gecko": {
@@ -12,6 +12,7 @@
   "permissions": [
     "activeTab",
     "clipboardWrite",
+    "storage",
     "https://ats.augen-franziskus.de/kim/*",
     "http://localhost:8890/*"
   ],
